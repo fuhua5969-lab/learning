@@ -1,24 +1,25 @@
-# Starbucks Brand Film — Remotion Recreation
+# 兔头妈妈倍润乳脂霜｜Remotion 品牌短片
 
-A 9:16 Remotion recreation based on the supplied 12-second Motionface reference clip.
+以奶油白、暖米色、浅香槟金和少量淡紫色构建温和、克制的婴童护肤视觉。
 
-## Specs
-- Composition: `StarbucksBrandFilm`
-- Canvas: 720 × 1280
-- Frame rate: 30 fps
-- Duration: 361 frames (12.03 seconds)
+## 视频规格
+- 720 × 1280（9:16）
+- 30 fps
+- 12 秒 / 360 帧
+- Composition：`BabyCreamFilm`
 
-## Run
+## 运行
 ```bash
 npm install
 npm run start
 npm run render
 ```
 
-## Structure
-- `src/index.ts`: Remotion entry
-- `src/Root.tsx`: composition registration
-- `src/StarbucksBrandFilm.tsx`: scene timing, typography, vector cup art, transition cards and background motion
+## 视觉原则
+- 产品为主角，留白充足，不添加无关装饰。
+- 使用柔和渐变、细腻阴影和缓慢推近。
+- 以宝宝面部养护、产品细节和户外场景组织内容。
+- 文字围绕保湿、锁水、滋润、养护、仿生乳脂球及双层真空按压泵。
 
-## Notes
-The supplied reference contains photographic card imagery. This first implementation recreates the composition, scene order, typography, green ribbon, watermark motif, product cup illustrations and motion timing with original vector artwork; it does not redistribute the original video or extract its photographic assets.
+## 素材说明
+当前仓库版本以矢量示意画面搭建动画结构。用户提供的产品及宝宝照片尚未作为二进制图片文件写入仓库；正式交付前需补入原图并替换对应示意画面，以确保产品包装和人物画面与实拍素材一致。
