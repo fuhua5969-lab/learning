@@ -1,91 +1,100 @@
 import React from "react";
 import {AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig} from "remotion";
 
-const ink = "#20231f";
-const green = "#087a4b";
-const serif = "Georgia, 'Times New Roman', serif";
+const C = {cream:"#f8f5ed", ivory:"#fffdf8", gold:"#d8bd83", lilac:"#c9c8df", ink:"#51483d", blush:"#ead9d1"};
+const serif = "Georgia, 'Noto Serif SC', serif";
 
-const Cup: React.FC<{large?: boolean; iced?: boolean}> = ({large=false, iced=false}) => (
-  <svg width={large ? 340 : 230} height={large ? 470 : 330} viewBox="0 0 230 330">
-    <ellipse cx="115" cy="310" rx="82" ry="12" fill="#c8c8c0" opacity=".35"/>
-    {iced && <><path d="M53 57 L177 57 L160 270 Q115 292 70 270Z" fill="#b8875d"/><path d="M58 83 L172 83 L157 268 Q115 284 73 268Z" fill="#704b37"/><path d="M70 85 L160 85 L149 258 Q116 276 82 258Z" fill="#d5c2aa"/><path d="M79 91 L151 91 L143 252 Q114 268 88 252Z" fill="#684b3d"/><path d="M95 50 L107 5 M126 50 L139 4 M145 52 L158 12" stroke="#087a4b" strokeWidth="7" strokeLinecap="round"/></>}
-    {!iced && <><path d="M45 54 L185 54 L166 287 Q115 306 64 287Z" fill="#fff" stroke="#e5e3dc" strokeWidth="3"/><path d="M39 43 Q115 28 191 43 L186 65 Q115 76 44 65Z" fill="#fdfdfb" stroke="#deddd6" strokeWidth="3"/><path d="M48 39 Q115 23 182 39" fill="none" stroke="#d4d3cd" strokeWidth="5"/></>}
-    <circle cx="115" cy="165" r="44" fill={green}/>
-    <circle cx="115" cy="165" r="35" fill="#fff"/>
-    <path d="M115 133 C96 136 92 156 99 171 C105 185 125 185 132 170 C139 154 131 138 115 133 M104 148 Q115 138 126 148 M103 173 Q115 181 127 173" fill="none" stroke={green} strokeWidth="4" strokeLinecap="round"/>
-    <path d="M99 146 Q115 135 131 146" fill="none" stroke={green} strokeWidth="3"/>
+const fade = (f:number,a:number,b:number) => interpolate(f,[a,a+12,b-10,b],[0,1,1,0],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
+
+const Bottle:React.FC<{scale?:number; label?:boolean}> = ({scale=1,label=true}) => (
+  <svg width={300*scale} height={560*scale} viewBox="0 0 300 560">
+    <defs>
+      <linearGradient id="glass" x1="0" x2="1"><stop stopColor="#fff" stopOpacity=".95"/><stop offset=".22" stopColor="#f4e4ad" stopOpacity=".65"/><stop offset=".75" stopColor="#fff6d9" stopOpacity=".9"/><stop offset="1" stopColor="#d6b66e" stopOpacity=".5"/></linearGradient>
+      <linearGradient id="cream" x1="0" x2="1"><stop stopColor="#fff9df"/><stop offset=".55" stopColor="#f4e4ae"/><stop offset="1" stopColor="#fff8db"/></linearGradient>
+      <linearGradient id="cap" x1="0" x2="1"><stop stopColor="#f1f0ff"/><stop offset=".5" stopColor="#c7c6dd"/><stop offset="1" stopColor="#f7f6ff"/></linearGradient>
+    </defs>
+    <ellipse cx="150" cy="532" rx="92" ry="14" fill="#b7a98e" opacity=".22"/>
+    <rect x="91" y="10" width="118" height="145" rx="17" fill="url(#cap)" stroke="#b9b8d0" strokeWidth="2"/>
+    <path d="M99 18 Q105 12 118 15 L190 15 Q203 16 204 28 L204 140 Q201 150 190 151 L108 151 Q96 149 96 137Z" fill="none" stroke="#fff" strokeWidth="5" opacity=".8"/>
+    <rect x="83" y="147" width="134" height="15" rx="5" fill="#d5c48f"/>
+    <rect x="57" y="158" width="186" height="348" rx="47" fill="url(#glass)" stroke="#d9c48d" strokeWidth="3"/>
+    <rect x="68" y="178" width="164" height="312" rx="38" fill="url(#cream)" opacity=".9"/>
+    <path d="M67 188 Q74 165 96 166 L201 166 Q226 169 232 195" fill="none" stroke="#fff" strokeWidth="7" opacity=".9"/>
+    <path d="M69 200 L69 455" stroke="#fff" strokeWidth="6" opacity=".75"/>
+    <path d="M229 206 L229 453" stroke="#fff" strokeWidth="4" opacity=".55"/>
+    {label && <g textAnchor="middle">
+      <text x="150" y="294" fontSize="12" fill="#d88b63" fontFamily="Arial">Moisturizing Bio-MFG</text>
+      <text x="150" y="329" fontSize="22" fill="#443c34" fontWeight="600">倍润乳脂面霜</text>
+      <path d="M126 383 Q126 365 138 365 L138 390 Q138 405 150 405 Q162 405 162 390 L162 365 Q174 365 174 383 L174 420 Q150 431 126 420Z" fill="none" stroke="#4b4640" strokeWidth="6" strokeLinejoin="round"/>
+      <path d="M126 398 Q104 398 104 415 Q104 431 150 431 Q196 431 196 415 Q196 398 174 398" fill="none" stroke="#4b4640" strokeWidth="6"/>
+    </g>}
+    <path d="M90 493 Q150 512 210 493" fill="none" stroke="#fff" strokeWidth="6" opacity=".75"/>
   </svg>
 );
 
-const Petal: React.FC<{x:number;y:number;rot:number;scale?:number}> = ({x,y,rot,scale=1}) => (
-  <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${scale})`}>
-    <ellipse cx="0" cy="0" rx="17" ry="64" fill="#11130f"/>
-  </g>
+const BabyScene:React.FC<{outdoor?:boolean}> = ({outdoor=false}) => (
+  <svg viewBox="0 0 560 650" width="100%" height="100%">
+    <defs><linearGradient id="room" x2="0" y2="1"><stop stopColor={outdoor?"#dfe9e6":"#e9edf0"}/><stop offset="1" stopColor={outdoor?"#f8f0e4":"#fffaf2"}/></linearGradient></defs>
+    <rect width="560" height="650" fill="url(#room)"/>
+    {outdoor ? <><rect x="0" y="0" width="560" height="360" fill="#e4eee9"/><path d="M0 380 Q130 300 250 380 T560 360 V650 H0Z" fill="#f3e7d8"/><path d="M25 80 Q100 20 190 78 M370 40 Q450 0 535 58" stroke="#fff" strokeWidth="18" opacity=".5" fill="none"/></> : <><rect x="35" y="45" width="490" height="360" rx="22" fill="#f8fbfc"/><path d="M0 450 Q160 385 300 455 T560 435 V650 H0Z" fill="#f8f3ec"/></>}
+    <ellipse cx="286" cy="542" rx="180" ry="30" fill="#bba990" opacity=".16"/>
+    <path d="M135 590 Q145 425 245 390 Q310 370 380 415 Q430 470 435 590Z" fill={outdoor?"#b94d4f":"#f5f2ec"}/>
+    <ellipse cx="285" cy="285" rx="142" ry="165" fill="#f4d4c3"/>
+    <path d="M145 260 Q130 100 285 100 Q440 105 428 268 Q395 190 350 188 Q265 155 190 212Z" fill="#493e3b"/>
+    <path d="M155 238 Q150 170 205 145 M415 235 Q408 167 360 142" stroke="#493e3b" strokeWidth="30" strokeLinecap="round" fill="none"/>
+    <ellipse cx="235" cy="288" rx="13" ry="18" fill="#342d2b"/><ellipse cx="335" cy="288" rx="13" ry="18" fill="#342d2b"/>
+    <path d="M250 350 Q285 383 322 348" stroke="#b96e70" strokeWidth="9" fill="none" strokeLinecap="round"/>
+    <circle cx="195" cy="333" r="24" fill="#e9a9a0" opacity=".35"/><circle cx="375" cy="333" r="24" fill="#e9a9a0" opacity=".35"/>
+    {outdoor && <g transform="translate(390 360) rotate(7)"><rect width="115" height="160" rx="8" fill="#fffdf7" stroke="#d6c18c" strokeWidth="3"/><text x="57" y="38" textAnchor="middle" fontSize="12" fill="#c98a65">倍润乳脂面霜</text><path d="M35 72 Q35 55 48 55 L48 77 Q48 91 57 91 Q67 91 67 77 L67 55 Q80 55 80 72 L80 112 Q57 125 35 112Z" fill="none" stroke="#4e4841" strokeWidth="4"/></g>}
+  </svg>
 );
 
-const Backdrop: React.FC<{frame:number}> = ({frame}) => {
-  const drift = interpolate(frame,[0,360],[0,28]);
-  return <AbsoluteFill style={{background:"linear-gradient(145deg,#f7f7f2 0%,#eceee9 55%,#f7f7f2 100%)"}}>
-    <svg width="100%" height="100%" viewBox="0 0 720 1280" style={{position:"absolute"}}>
-      <g opacity=".055" transform="translate(360 625) scale(2.5)">
-        <circle r="115" fill="none" stroke="#777d74" strokeWidth="8"/>
-        <path d="M-65 -42 Q-40 -120 0 -86 Q40 -120 65 -42 L52 62 Q0 110 -52 62Z" fill="#777d74"/>
-        <path d="M-32 -20 Q0 -55 32 -20 M-27 30 Q0 52 27 30" fill="none" stroke="#f5f5f0" strokeWidth="8"/>
-      </g>
-      <path d={`M-100 ${270+drift} C80 ${350+drift},180 ${470+drift},360 ${475+drift} S610 ${560+drift},820 ${690+drift}`} fill="none" stroke={green} strokeWidth="24"/>
-      <g opacity=".95">
-        <Petal x={650} y={140+drift} rot={42}/><Petal x={685} y={250+drift} rot={-38} scale=".75"/>
-        <Petal x={45} y={930-drift} rot={-42} scale=".9"/><Petal x={12} y={1050-drift} rot={40} scale=".8"/>
-      </g>
-    </svg>
-  </AbsoluteFill>;
-};
+const Scene:React.FC<{children:React.ReactNode;opacity:number}> = ({children,opacity}) => <AbsoluteFill style={{opacity,alignItems:"center",justifyContent:"center"}}>{children}</AbsoluteFill>;
 
-const Card: React.FC<{frame:number; start:number; end:number; title:string; kind:"store"|"city"|"cafe"|"work"}> = ({frame,start,end,title,kind}) => {
-  const p = spring({frame:Math.max(0,frame-start),fps:30,config:{damping:18,stiffness:105}});
-  const out = interpolate(frame,[end-8,end],[1,0],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
-  const y = interpolate(p,[0,1],[95,0]);
-  return <div style={{position:"absolute",left:95,top:350,width:530,height:550,opacity:p*out,transform:`translateY(${y}px) scale(${interpolate(p,[0,1],[.88,1])})`,borderRadius:28,overflow:"hidden",boxShadow:"0 24px 55px rgba(35,43,37,.22)",background:kind==="store"?"linear-gradient(150deg,#17231e,#714b2f 65%,#e4a25e)":kind==="city"?"linear-gradient(160deg,#092d3d,#1c5361 48%,#071a25)":kind==="cafe"?"linear-gradient(140deg,#7e4725,#d9a56c 45%,#3a2b20)": "linear-gradient(145deg,#725033,#d6a66e 45%,#352c23)"}}>
-    {kind==="store" && <svg viewBox="0 0 530 550" width="100%" height="100%"><rect x="70" y="90" width="390" height="390" rx="8" fill="#171a17"/><rect x="92" y="160" width="346" height="290" fill="#a15e2d"/><path d="M92 160 H438 V450 H92Z" fill="#261e18"/>{Array.from({length:5},(_,i)=><rect key={i} x={110+i*65} y="190" width="48" height="240" fill="#e7a45f" opacity=".7"/>)}<path d="M60 150 L265 55 L470 150Z" fill="#202b25"/><circle cx="265" cy="315" r="55" fill={green}/><circle cx="265" cy="315" r="40" fill="#f5f2e8"/><text x="265" y="324" textAnchor="middle" fontSize="18" fill={green} fontWeight="bold">STARBUCKS</text></svg>}
-    {kind==="city" && <svg viewBox="0 0 530 550" width="100%" height="100%"><path d="M0 0 H530 V550 H0Z" fill="#092f42"/>{Array.from({length:34},(_,i)=><circle key={i} cx={(i*83)%530} cy={(i*137)%540} r={i%3===0?7:3} fill="#b6d5d2" opacity=".45"/>)}<path d="M250 0 L320 550 M200 0 L110 550 M330 0 L450 550" stroke="#8eb2b3" strokeWidth="2" opacity=".4"/><ellipse cx="265" cy="480" rx="180" ry="30" fill="#b4d3d0" opacity=".2"/><circle cx="265" cy="275" r="22" fill="#101b20"/><path d="M245 300 L285 300 L300 430 L230 430Z" fill="#101b20"/><path d="M245 430 L225 520 M285 430 L310 520" stroke="#101b20" strokeWidth="16"/></svg>}
-    {kind==="cafe" && <svg viewBox="0 0 530 550" width="100%" height="100%"><rect width="530" height="550" fill="#c58b50"/><rect x="35" y="65" width="460" height="360" fill="#3a2419"/><rect x="70" y="100" width="390" height="290" fill="#e4b77e"/><path d="M70 100 L260 20 L460 100Z" fill="#56331f"/><rect x="100" y="130" width="130" height="250" fill="#8a512d"/><rect x="265" y="130" width="155" height="140" fill="#f0d3a5"/><path d="M90 420 H450" stroke="#35261e" strokeWidth="18"/><path d="M150 420 V510 M400 420 V510" stroke="#35261e" strokeWidth="12"/><circle cx="350" cy="315" r="45" fill="#744329"/></svg>}
-    {kind==="work" && <svg viewBox="0 0 530 550" width="100%" height="100%"><rect width="530" height="550" fill="#ad7444"/><path d="M0 100 L530 0 V550 H0Z" fill="#593d2b"/><rect x="100" y="110" width="330" height="220" rx="12" fill="#181c1a"/><rect x="115" y="125" width="300" height="190" fill="#a9c2b4"/><path d="M115 250 L200 170 L270 230 L340 160 L415 255 V315 H115Z" fill="#597b6c"/><path d="M40 390 H490 L440 440 H90Z" fill="#d3a36e"/><rect x="145" y="350" width="240" height="18" rx="8" fill="#30271f"/><circle cx="265" cy="430" r="30" fill="#d7b38d"/></svg>}
-  </div>;
-};
-
-export const StarbucksBrandFilm: React.FC = () => {
-  const frame=useCurrentFrame();
-  const {fps}=useVideoConfig();
-  const appear=(s:number,e:number)=>interpolate(frame,[s*fps,(s+.35)*fps,(e-.25)*fps,e*fps],[0,1,1,0],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
-  const cupScale=spring({frame:Math.max(0,frame-14),fps,config:{damping:15,stiffness:90}});
-  const titleStyle:React.CSSProperties={fontFamily:serif,fontStyle:"italic",color:ink,textAlign:"center",fontWeight:400};
-  return <AbsoluteFill style={{fontFamily:"Arial, sans-serif",color:ink,overflow:"hidden"}}>
-    <Backdrop frame={frame}/>
-    <AbsoluteFill style={{alignItems:"center",justifyContent:"center"}}>
-      <div style={{position:"absolute",top:22,fontFamily:serif,fontSize:22,fontStyle:"italic",letterSpacing:1,opacity:.65}}>Brand Studio</div>
-      <div style={{position:"absolute",top:140,width:590,textAlign:"center",opacity:appear(0,1.65)}}>
-        <div style={{fontSize:28,fontStyle:"italic"}}>This is how</div><div style={{...titleStyle,fontSize:58,fontWeight:700,marginTop:-4}}>Starbucks</div>
-        <div style={{...titleStyle,fontSize:31,marginTop:4}}>built</div><div style={{...titleStyle,fontSize:46,marginTop:-12}}>lifestyle</div>
-      </div>
-      <div style={{position:"absolute",top:350,transform:`scale(${cupScale})`,opacity:appear(.35,1.9)}}><Cup/></div>
-      <div style={{position:"absolute",top:170,opacity:appear(1.75,3.85),textAlign:"center"}}>
-        <div style={{...titleStyle,fontSize:34}}>More than</div>
-        <div style={{transform:"scale(1.1)",marginTop:8}}><Cup iced large/></div>
-        <div style={{...titleStyle,fontSize:40,marginTop:-2}}>just coffee</div>
-      </div>
-      <Card frame={frame} start={3.55*fps} end={5.75*fps} title="They focused on experience" kind="store"/>
-      <Card frame={frame} start={5.65*fps} end={7.3*fps} title="Morning routines" kind="city"/>
-      <Card frame={frame} start={7.25*fps} end={8.75*fps} title="cozy cafés" kind="cafe"/>
-      <Card frame={frame} start={8.65*fps} end={9.8*fps} title="work sessions" kind="work"/>
-      <div style={{position:"absolute",top:245,opacity:appear(9.35,10.55),textAlign:"center"}}>
-        <div style={{...titleStyle,fontSize:31}}>It wasn't</div><div style={{transform:"scale(.8)",marginTop:-12}}><Cup/></div><div style={{...titleStyle,fontSize:42,marginTop:-25}}>about coffee</div>
-      </div>
-      <div style={{position:"absolute",top:350,left:-75,opacity:appear(10.25,12.03),display:"flex",alignItems:"center",gap:12}}>
-        <div style={{transform:"scale(1.6)"}}><Cup/></div>
-        <div style={{width:300,...titleStyle,textAlign:"left"}}>
-          <div style={{fontSize:36}}>It was</div><div style={{fontSize:32,marginLeft:28}}>about the</div><div style={{fontSize:58,fontWeight:700}}>feeling</div>
-        </div>
-      </div>
-    </AbsoluteFill>
-  </AbsoluteFill>;
+export const BabyCreamFilm:React.FC = () => {
+ const f=useCurrentFrame(); const {fps}=useVideoConfig();
+ const bottleIn=spring({frame:Math.max(0,f-8),fps,config:{damping:18,stiffness:80}});
+ const move=interpolate(f,[0,360],[0,-18]);
+ const title=(top:number,size:number)=>({position:"absolute" as const,top,width:"100%",textAlign:"center" as const,fontFamily:serif,fontSize:size,color:C.ink,letterSpacing:2,fontWeight:400});
+ return <AbsoluteFill style={{background:C.cream,overflow:"hidden",fontFamily:"Arial,'Noto Sans SC',sans-serif"}}>
+  <AbsoluteFill style={{background:"radial-gradient(ellipse at 50% 43%, #fffefa 0%, #f8f5ed 68%, #eee9df 100%)"}}/>
+  <div style={{position:"absolute",top:50,width:"100%",textAlign:"center",fontFamily:serif,fontSize:17,color:"#9d907c",letterSpacing:4}}>TUTU MAMA · BABY SKINCARE</div>
+  <Scene opacity={fade(f,0,80)}>
+    <div style={{...title(155,34)}}>给宝宝的每一寸肌肤</div>
+    <div style={{...title(205,46),fontWeight:600}}>温柔加倍</div>
+    <div style={{transform:`translateY(${move}px) scale(${bottleIn})`,marginTop:110}}><Bottle scale={.88}/></div>
+    <div style={{position:"absolute",bottom:118,fontSize:20,color:"#9d8665",letterSpacing:3}}>兔头妈妈倍润乳脂霜</div>
+  </Scene>
+  <Scene opacity={fade(f,70,150)}>
+    <div style={{...title(145,32)}}>不只是面霜</div>
+    <div style={{...title(192,48),fontWeight:600}}>更是精华霜</div>
+    <div style={{width:500,height:560,marginTop:145,borderRadius:26,overflow:"hidden",boxShadow:"0 18px 50px #b9ad9828"}}><BabyScene/></div>
+    <div style={{position:"absolute",bottom:90,fontSize:19,color:"#9d8665",letterSpacing:2}}>轻柔滋润 · 日常养护</div>
+  </Scene>
+  <Scene opacity={fade(f,140,215)}>
+    <div style={{...title(145,31)}}>专研仿生乳脂球</div>
+    <div style={{...title(195,23),color:"#9d8665"}}>滋润 · 锁水 · 养护</div>
+    <div style={{marginTop:130,transform:`scale(${interpolate(f,[140,170],[.8,1],{extrapolateRight:"clamp"})})`}}><Bottle scale={.92}/></div>
+    <div style={{position:"absolute",bottom:108,width:520,textAlign:"center",fontSize:18,lineHeight:1.8,color:"#817461"}}>为宝宝肌肤补充滋润呵护<br/>柔润肤感，守护日常干燥时刻</div>
+  </Scene>
+  <Scene opacity={fade(f,205,275)}>
+    <div style={{...title(145,31)}}>双层真空按压泵</div>
+    <div style={{...title(195,22),color:"#9d8665"}}>洁净设计 · 轻松取用</div>
+    <div style={{marginTop:130,transform:"scale(1.02)"}}><Bottle scale={.95}/></div>
+    <div style={{position:"absolute",bottom:108,fontSize:18,color:"#817461",letterSpacing:2}}>每一次按压，都是细致呵护</div>
+  </Scene>
+  <Scene opacity={fade(f,265,325)}>
+    <div style={{...title(145,32)}}>户外冷风之后</div>
+    <div style={{...title(195,45),fontWeight:600}}>及时滋润呵护</div>
+    <div style={{width:500,height:565,marginTop:145,borderRadius:26,overflow:"hidden",boxShadow:"0 18px 50px #b9ad9828"}}><BabyScene outdoor/></div>
+    <div style={{position:"absolute",bottom:90,fontSize:18,color:"#9d8665",letterSpacing:2}}>户外冻红补救 · 随时温柔养护</div>
+  </Scene>
+  <Scene opacity={fade(f,315,360)}>
+    <div style={{...title(165,32)}}>从户外到睡前</div>
+    <div style={{...title(212,44),fontWeight:600}}>给宝宝柔润守护</div>
+    <div style={{marginTop:125,transform:`scale(${interpolate(f,[315,350],[.86,1],{extrapolateRight:"clamp"})})`}}><Bottle scale={.9}/></div>
+    <div style={{position:"absolute",bottom:110,fontSize:23,color:"#8d785b",letterSpacing:3}}>兔头妈妈倍润乳脂霜</div>
+    <div style={{position:"absolute",bottom:75,fontSize:14,color:"#aa9b86",letterSpacing:2}}>0+岁宝宝适用</div>
+  </Scene>
+ </AbsoluteFill>;
 };
